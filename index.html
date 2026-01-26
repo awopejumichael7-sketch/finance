@@ -1,0 +1,2812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAC Goodworks Finance Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c5aa0;
+            --secondary-color: #6d8cc7;
+            --accent-color: #4caf50;
+            --danger-color: #f44336;
+            --warning-color: #ff9800;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --gray-color: #6c757d;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        }
+
+        .login-container {
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-container h1 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .login-container p {
+            color: var(--gray-color);
+            margin-bottom: 2rem;
+        }
+
+        .login-form .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .login-form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .login-form input, .login-form select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        .login-form button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .login-form button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .role-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Main App Container */
+        .app-container {
+            display: none;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background-color: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info span {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .logout-btn {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .logout-btn:hover {
+            background-color: #d32f2f;
+        }
+
+        /* Main Layout */
+        .main-content {
+            display: flex;
+            height: calc(100vh - 80px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            overflow-y: auto;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1.5rem;
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover {
+            background-color: rgba(44, 90, 160, 0.1);
+            color: var(--primary-color);
+        }
+
+        .nav-link.active {
+            background-color: rgba(44, 90, 160, 0.15);
+            color: var(--primary-color);
+            border-right: 4px solid var(--primary-color);
+            font-weight: 600;
+        }
+
+        .nav-link i {
+            margin-right: 0.8rem;
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h2 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-success {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #3d8b40;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #e68900;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #d32f2f;
+        }
+
+        /* Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: var(--gray-color);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .positive {
+            color: var(--accent-color);
+        }
+
+        .negative {
+            color: var(--danger-color);
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .chart-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        /* Tables */
+        .table-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table-header h3 {
+            color: var(--primary-color);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #f8f9fa;
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark-color);
+            border-bottom: 2px solid #eee;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th:hover {
+            background-color: #f0f0f0;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .income-badge {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: var(--accent-color);
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .expense-badge {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: var(--danger-color);
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0.3rem;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .edit-btn {
+            color: var(--warning-color);
+        }
+
+        .edit-btn:hover {
+            background-color: rgba(255, 152, 0, 0.1);
+        }
+
+        .delete-btn {
+            color: var(--danger-color);
+        }
+
+        .delete-btn:hover {
+            background-color: rgba(244, 67, 54, 0.1);
+        }
+
+        /* Forms */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            color: var(--primary-color);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-color);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 1.5rem;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #eee;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+            color: var(--gray-color);
+        }
+
+        .filter-group input, .filter-group select {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+        }
+
+        .clear-filters {
+            align-self: flex-end;
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Reports */
+        .report-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .report-card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .individual-report {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .nav-link span {
+                display: none;
+            }
+            
+            .nav-link i {
+                margin-right: 0;
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                padding: 0;
+            }
+            
+            .nav-menu {
+                display: flex;
+                overflow-x: auto;
+            }
+            
+            .nav-item {
+                margin-bottom: 0;
+                flex: 1;
+                min-width: 80px;
+            }
+            
+            .nav-link {
+                flex-direction: column;
+                padding: 1rem 0.5rem;
+                text-align: center;
+            }
+            
+            .nav-link i {
+                margin-right: 0;
+                margin-bottom: 0.3rem;
+            }
+            
+            .content-area {
+                padding: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Audit Log */
+        .audit-log {
+            font-size: 0.9rem;
+        }
+
+        .audit-log-item {
+            padding: 0.8rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .audit-log-item:last-child {
+            border-bottom: none;
+        }
+
+        .audit-action {
+            font-weight: 600;
+        }
+
+        .audit-add {
+            color: var(--accent-color);
+        }
+
+        .audit-edit {
+            color: var(--warning-color);
+        }
+
+        .audit-delete {
+            color: var(--danger-color);
+        }
+
+        .audit-details {
+            color: var(--gray-color);
+        }
+
+        .audit-time {
+            font-size: 0.8rem;
+            color: var(--gray-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <h1><i class="fas fa-church"></i> CAC Goodworks</h1>
+            <p>Finance & Contribution Tracking System</p>
+            
+            <div class="role-selector">
+                <button class="role-btn active" data-role="treasurer">Treasurer</button>
+                <button class="role-btn" data-role="auditor">Auditor</button>
+                <button class="role-btn" data-role="admin">Admin</button>
+            </div>
+            
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label for="password">Enter PIN</label>
+                    <input type="password" id="password" placeholder="4-digit PIN" maxlength="4" required>
+                </div>
+                <button type="submit">Access System</button>
+            </form>
+            
+            <div style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--gray-color);">
+                <p><strong>Default PINs:</strong> Treasurer: 1234, Auditor: 5678, Admin: 9999</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container" id="appContainer">
+        <!-- Header -->
+        <header class="header">
+            <h1><i class="fas fa-church"></i> CAC Goodworks Finance Tracker</h1>
+            <div class="user-info">
+                <span id="currentRole">Treasurer</span>
+                <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <nav class="sidebar">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#dashboard" class="nav-link active">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#contributions" class="nav-link">
+                            <i class="fas fa-hand-holding-usd"></i>
+                            <span>Contributions</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#expenses" class="nav-link">
+                            <i class="fas fa-receipt"></i>
+                            <span>Expenses</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#transactions" class="nav-link">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>Transactions</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#individuals" class="nav-link">
+                            <i class="fas fa-users"></i>
+                            <span>Individual Reports</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#reports" class="nav-link">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>Financial Reports</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#audit" class="nav-link">
+                            <i class="fas fa-history"></i>
+                            <span>Audit Log</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Page -->
+                <div id="dashboard" class="page active">
+                    <div class="page-header">
+                        <h2>Dashboard</h2>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="refreshDashboard">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Total Income</h3>
+                            <div class="stat-value" id="totalIncome">₦0</div>
+                            <div class="stat-change positive" id="incomeChange">+0% from last month</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Total Expenses</h3>
+                            <div class="stat-value" id="totalExpenses">₦0</div>
+                            <div class="stat-change negative" id="expenseChange">+0% from last month</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Current Balance</h3>
+                            <div class="stat-value" id="currentBalance">₦0</div>
+                            <div class="stat-change positive">Available Funds</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Total Contributors</h3>
+                            <div class="stat-value" id="totalContributors">0</div>
+                            <div class="stat-change positive">Active contributors</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <h3>Income vs Expenses (This Year)</h3>
+                            <canvas id="incomeExpenseChart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Top Contributors (This Year)</h3>
+                            <canvas id="topContributorsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Recent Transactions</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="recentTransactionsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Name/Purpose</th>
+                                        <th>Category</th>
+                                        <th>Amount</th>
+                                        <th>Type</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Recent transactions will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contributions Page -->
+                <div id="contributions" class="page">
+                    <div class="page-header">
+                        <h2>Contribution Records</h2>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="addContributionBtn">
+                                <i class="fas fa-plus"></i> Add Contribution
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label for="filterContributorName">Contributor Name</label>
+                            <input type="text" id="filterContributorName" placeholder="Search by name">
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterPurpose">Purpose</label>
+                            <select id="filterPurpose">
+                                <option value="">All Purposes</option>
+                                <option value="Tithe">Tithe</option>
+                                <option value="Offering">Offering</option>
+                                <option value="Seed">Seed</option>
+                                <option value="Welfare">Welfare</option>
+                                <option value="Evangelism">Evangelism</option>
+                                <option value="Project">Project</option>
+                                <option value="Thanksgiving">Thanksgiving</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterYear">Year</label>
+                            <select id="filterYear">
+                                <option value="">All Years</option>
+                                <!-- Years will be populated dynamically -->
+                            </select>
+                        </div>
+                        <button class="clear-filters" id="clearContributionFilters">Clear Filters</button>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>All Contributions</h3>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" id="exportContributionsBtn">
+                                    <i class="fas fa-download"></i> Export CSV
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="contributionsTable">
+                                <thead>
+                                    <tr>
+                                        <th data-sort="name">Contributor Name</th>
+                                        <th data-sort="date">Date</th>
+                                        <th data-sort="purpose">Purpose</th>
+                                        <th data-sort="amount">Amount</th>
+                                        <th data-sort="method">Payment Method</th>
+                                        <th>Notes</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Contributions will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expenses Page -->
+                <div id="expenses" class="page">
+                    <div class="page-header">
+                        <h2>Expense Records</h2>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="addExpenseBtn">
+                                <i class="fas fa-plus"></i> Add Expense
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label for="filterExpenseCategory">Category</label>
+                            <select id="filterExpenseCategory">
+                                <option value="">All Categories</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Projects">Projects</option>
+                                <option value="Welfare">Welfare</option>
+                                <option value="Evangelism">Evangelism</option>
+                                <option value="Utilities">Utilities</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterExpenseYear">Year</label>
+                            <select id="filterExpenseYear">
+                                <option value="">All Years</option>
+                                <!-- Years will be populated dynamically -->
+                            </select>
+                        </div>
+                        <button class="clear-filters" id="clearExpenseFilters">Clear Filters</button>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>All Expenses</h3>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" id="exportExpensesBtn">
+                                    <i class="fas fa-download"></i> Export CSV
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="expensesTable">
+                                <thead>
+                                    <tr>
+                                        <th data-sort="date">Date</th>
+                                        <th data-sort="category">Category</th>
+                                        <th data-sort="description">Description</th>
+                                        <th data-sort="amount">Amount</th>
+                                        <th data-sort="approvedBy">Approved By</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Expenses will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transactions Page -->
+                <div id="transactions" class="page">
+                    <div class="page-header">
+                        <h2>All Transactions</h2>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="exportTransactionsBtn">
+                                <i class="fas fa-download"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label for="filterTransactionType">Transaction Type</label>
+                            <select id="filterTransactionType">
+                                <option value="">All Types</option>
+                                <option value="Income">Income</option>
+                                <option value="Expense">Expense</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterTransactionDateFrom">From Date</label>
+                            <input type="date" id="filterTransactionDateFrom">
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterTransactionDateTo">To Date</label>
+                            <input type="date" id="filterTransactionDateTo">
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterTransactionYear">Year</label>
+                            <select id="filterTransactionYear">
+                                <option value="">All Years</option>
+                                <!-- Years will be populated dynamically -->
+                            </select>
+                        </div>
+                        <button class="clear-filters" id="clearTransactionFilters">Clear Filters</button>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-responsive">
+                            <table id="transactionsTable">
+                                <thead>
+                                    <tr>
+                                        <th data-sort="date">Date</th>
+                                        <th data-sort="name">Name / Description</th>
+                                        <th data-sort="purpose">Purpose / Category</th>
+                                        <th data-sort="amount">Amount</th>
+                                        <th data-sort="type">Transaction Type</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Transactions will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Individual Reports Page -->
+                <div id="individuals" class="page">
+                    <div class="page-header">
+                        <h2>Individual Contribution Reports</h2>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="printIndividualReport">
+                                <i class="fas fa-print"></i> Print Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label for="filterIndividual">Select Contributor</label>
+                            <select id="filterIndividual">
+                                <option value="">All Contributors</option>
+                                <!-- Contributors will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterIndividualYear">Year</label>
+                            <select id="filterIndividualYear">
+                                <option value="">All Years</option>
+                                <!-- Years will be populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Individual Contribution Summary</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="individualsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Contributor Name</th>
+                                        <th>Total Contributions</th>
+                                        <th>Number of Contributions</th>
+                                        <th>Last Contribution Date</th>
+                                        <th>Largest Contribution</th>
+                                        <th>Average Contribution</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Individual summaries will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="individualDetailReport" style="display: none;">
+                        <!-- Individual detail report will be shown here -->
+                    </div>
+                </div>
+
+                <!-- Financial Reports Page -->
+                <div id="reports" class="page">
+                    <div class="page-header">
+                        <h2>Financial Reports</h2>
+                        <div class="page-actions">
+                            <button class="btn btn-success" id="generateMonthlyReport">
+                                <i class="fas fa-file-alt"></i> Monthly Report
+                            </button>
+                            <button class="btn btn-primary" id="generateYearlyReport">
+                                <i class="fas fa-file-alt"></i> Yearly Report
+                            </button>
+                            <button class="btn btn-warning" id="printReport">
+                                <i class="fas fa-print"></i> Print
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="report-options">
+                        <div class="filter-group">
+                            <label for="reportMonth">Select Month</label>
+                            <select id="reportMonth">
+                                <option value="1">January</option>
+                                <option value="2">February</option>
+                                <option value="3">March</option>
+                                <option value="4">April</option>
+                                <option value="5">May</option>
+                                <option value="6">June</option>
+                                <option value="7">July</option>
+                                <option value="8">August</option>
+                                <option value="9">September</option>
+                                <option value="10">October</option>
+                                <option value="11">November</option>
+                                <option value="12">December</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="reportYear">Select Year</label>
+                            <select id="reportYear">
+                                <!-- Years will be populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="monthlyReport" class="report-card" style="display: none;">
+                        <!-- Monthly report will be shown here -->
+                    </div>
+
+                    <div id="yearlyReport" class="report-card" style="display: none;">
+                        <!-- Yearly report will be shown here -->
+                    </div>
+                </div>
+
+                <!-- Audit Log Page -->
+                <div id="audit" class="page">
+                    <div class="page-header">
+                        <h2>Audit Log</h2>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="clearAuditLog">
+                                <i class="fas fa-trash"></i> Clear Log
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>System Activity Log</h3>
+                        </div>
+                        <div class="audit-log" id="auditLogContent">
+                            <!-- Audit log entries will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contribution Modal -->
+    <div class="modal" id="contributionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="contributionModalTitle">Add Contribution</h3>
+                <button class="close-modal" id="closeContributionModal">&times;</button>
+            </div>
+            <form id="contributionForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="contributorName">Contributor Full Name *</label>
+                        <input type="text" id="contributorName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contributionDate">Date of Contribution *</label>
+                        <input type="date" id="contributionDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="purpose">Purpose of Donation *</label>
+                        <select id="purpose" required>
+                            <option value="">Select Purpose</option>
+                            <option value="Tithe">Tithe</option>
+                            <option value="Offering">Offering</option>
+                            <option value="Seed">Seed</option>
+                            <option value="Welfare">Welfare</option>
+                            <option value="Evangelism">Evangelism</option>
+                            <option value="Project">Project</option>
+                            <option value="Thanksgiving">Thanksgiving</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="amount">Amount Contributed (₦) *</label>
+                        <input type="number" id="amount" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="paymentMethod">Payment Method *</label>
+                        <select id="paymentMethod" required>
+                            <option value="">Select Method</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Transfer">Transfer</option>
+                            <option value="POS">POS</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label for="notes">Notes (Optional)</label>
+                        <textarea id="notes" placeholder="Any additional notes about this contribution"></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-danger" id="cancelContribution">Cancel</button>
+                    <button type="submit" class="btn btn-success">Save Contribution</button>
+                </div>
+                <input type="hidden" id="contributionId">
+            </form>
+        </div>
+    </div>
+
+    <!-- Expense Modal -->
+    <div class="modal" id="expenseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="expenseModalTitle">Add Expense</h3>
+                <button class="close-modal" id="closeExpenseModal">&times;</button>
+            </div>
+            <form id="expenseForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="expenseDate">Date *</label>
+                        <input type="date" id="expenseDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseCategory">Expense Category *</label>
+                        <select id="expenseCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="Admin">Admin</option>
+                            <option value="Projects">Projects</option>
+                            <option value="Welfare">Welfare</option>
+                            <option value="Evangelism">Evangelism</option>
+                            <option value="Utilities">Utilities</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label for="expenseDescription">Description *</label>
+                        <input type="text" id="expenseDescription" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseAmount">Amount Spent (₦) *</label>
+                        <input type="number" id="expenseAmount" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="approvedBy">Approved By *</label>
+                        <input type="text" id="approvedBy" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-danger" id="cancelExpense">Cancel</button>
+                    <button type="submit" class="btn btn-success">Save Expense</button>
+                </div>
+                <input type="hidden" id="expenseId">
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Main Application State
+        const appState = {
+            currentUser: null,
+            currentRole: null,
+            contributions: [],
+            expenses: [],
+            auditLog: [],
+            sortConfig: { key: null, direction: 'asc' }
+        };
+
+        // Sample data for initial testing
+        const sampleContributions = [
+            { id: 1, name: "John Doe", date: "2023-10-15", purpose: "Tithe", amount: 50000, method: "Transfer", notes: "Monthly tithe" },
+            { id: 2, name: "Jane Smith", date: "2023-10-18", purpose: "Offering", amount: 15000, method: "Cash", notes: "Sunday service" },
+            { id: 3, name: "Michael Johnson", date: "2023-10-20", purpose: "Project", amount: 100000, method: "Transfer", notes: "Building project" },
+            { id: 4, name: "Sarah Williams", date: "2023-10-22", purpose: "Welfare", amount: 20000, method: "POS", notes: "For church welfare" },
+            { id: 5, name: "Robert Brown", date: "2023-10-25", purpose: "Thanksgiving", amount: 25000, method: "Cash", notes: "Thanksgiving offering" },
+            { id: 6, name: "Emily Davis", date: "2023-10-28", purpose: "Seed", amount: 30000, method: "Transfer", notes: "Sowing seed" },
+            { id: 7, name: "David Wilson", date: "2023-11-01", purpose: "Tithe", amount: 45000, method: "Transfer", notes: "Monthly tithe" },
+            { id: 8, name: "Lisa Taylor", date: "2023-11-05", purpose: "Evangelism", amount: 15000, method: "Cash", notes: "Evangelism outreach" }
+        ];
+
+        const sampleExpenses = [
+            { id: 1, date: "2023-10-10", category: "Utilities", description: "Electricity bill payment", amount: 15000, approvedBy: "Pastor James" },
+            { id: 2, date: "2023-10-12", category: "Admin", description: "Office supplies purchase", amount: 8000, approvedBy: "Deacon Samuel" },
+            { id: 3, date: "2023-10-15", category: "Welfare", description: "Support for member in need", amount: 25000, approvedBy: "Pastor James" },
+            { id: 4, date: "2023-10-20", category: "Projects", description: "Church renovation materials", amount: 120000, approvedBy: "Deacon Samuel" },
+            { id: 5, date: "2023-10-25", category: "Evangelism", description: "Outreach program materials", amount: 30000, approvedBy: "Pastor James" },
+            { id: 6, date: "2023-11-02", category: "Admin", description: "Internet subscription", amount: 12000, approvedBy: "Deacon Samuel" }
+        ];
+
+        const sampleAuditLog = [
+            { id: 1, action: "ADD", entity: "Contribution", details: "John Doe - ₦50,000", timestamp: "2023-10-15 10:30:00", user: "Treasurer" },
+            { id: 2, action: "ADD", entity: "Expense", details: "Electricity bill - ₦15,000", timestamp: "2023-10-10 14:20:00", user: "Treasurer" },
+            { id: 3, action: "EDIT", entity: "Contribution", details: "Jane Smith - Updated amount to ₦15,000", timestamp: "2023-10-18 09:15:00", user: "Treasurer" },
+            { id: 4, action: "DELETE", entity: "Expense", details: "Office supplies - ₦8,000", timestamp: "2023-10-12 16:45:00", user: "Admin" }
+        ];
+
+        // PIN configuration for different roles
+        const rolePINs = {
+            treasurer: "1234",
+            auditor: "5678",
+            admin: "9999"
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            loadSampleData();
+        });
+
+        // Application initialization
+        function initializeApp() {
+            // Load data from localStorage if available
+            loadFromLocalStorage();
+            
+            // Set current date as default in date fields
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('contributionDate').value = today;
+            document.getElementById('expenseDate').value = today;
+            
+            // Set up year filters
+            populateYearFilters();
+            
+            // Set up initial charts
+            initializeCharts();
+        }
+
+        // Load sample data if no data exists
+        function loadSampleData() {
+            if (appState.contributions.length === 0 && appState.expenses.length === 0) {
+                appState.contributions = sampleContributions;
+                appState.expenses = sampleExpenses;
+                appState.auditLog = sampleAuditLog;
+                saveToLocalStorage();
+            }
+        }
+
+        // Load data from localStorage
+        function loadFromLocalStorage() {
+            try {
+                const savedContributions = localStorage.getItem('cacContributions');
+                const savedExpenses = localStorage.getItem('cacExpenses');
+                const savedAuditLog = localStorage.getItem('cacAuditLog');
+                
+                if (savedContributions) appState.contributions = JSON.parse(savedContributions);
+                if (savedExpenses) appState.expenses = JSON.parse(savedExpenses);
+                if (savedAuditLog) appState.auditLog = JSON.parse(savedAuditLog);
+            } catch (error) {
+                console.error('Error loading data from localStorage:', error);
+            }
+        }
+
+        // Save data to localStorage
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem('cacContributions', JSON.stringify(appState.contributions));
+                localStorage.setItem('cacExpenses', JSON.stringify(appState.expenses));
+                localStorage.setItem('cacAuditLog', JSON.stringify(appState.auditLog));
+            } catch (error) {
+                console.error('Error saving data to localStorage:', error);
+            }
+        }
+
+        // Setup all event listeners
+        function setupEventListeners() {
+            // Login functionality
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            
+            // Navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('href').substring(1);
+                    showPage(pageId);
+                });
+            });
+            
+            // Dashboard
+            document.getElementById('refreshDashboard').addEventListener('click', refreshDashboard);
+            
+            // Contributions
+            document.getElementById('addContributionBtn').addEventListener('click', () => openContributionModal());
+            document.getElementById('closeContributionModal').addEventListener('click', closeContributionModal);
+            document.getElementById('cancelContribution').addEventListener('click', closeContributionModal);
+            document.getElementById('contributionForm').addEventListener('submit', handleContributionSubmit);
+            document.getElementById('exportContributionsBtn').addEventListener('click', exportContributions);
+            document.getElementById('clearContributionFilters').addEventListener('click', clearContributionFilters);
+            
+            // Expenses
+            document.getElementById('addExpenseBtn').addEventListener('click', () => openExpenseModal());
+            document.getElementById('closeExpenseModal').addEventListener('click', closeExpenseModal);
+            document.getElementById('cancelExpense').addEventListener('click', closeExpenseModal);
+            document.getElementById('expenseForm').addEventListener('submit', handleExpenseSubmit);
+            document.getElementById('exportExpensesBtn').addEventListener('click', exportExpenses);
+            document.getElementById('clearExpenseFilters').addEventListener('click', clearExpenseFilters);
+            
+            // Transactions
+            document.getElementById('exportTransactionsBtn').addEventListener('click', exportTransactions);
+            document.getElementById('clearTransactionFilters').addEventListener('click', clearTransactionFilters);
+            
+            // Individual Reports
+            document.getElementById('printIndividualReport').addEventListener('click', printIndividualReport);
+            
+            // Financial Reports
+            document.getElementById('generateMonthlyReport').addEventListener('click', generateMonthlyReport);
+            document.getElementById('generateYearlyReport').addEventListener('click', generateYearlyReport);
+            document.getElementById('printReport').addEventListener('click', printReport);
+            
+            // Audit Log
+            document.getElementById('clearAuditLog').addEventListener('click', clearAuditLog);
+            
+            // Filter change listeners
+            document.getElementById('filterContributorName').addEventListener('input', filterContributions);
+            document.getElementById('filterPurpose').addEventListener('change', filterContributions);
+            document.getElementById('filterYear').addEventListener('change', filterContributions);
+            
+            document.getElementById('filterExpenseCategory').addEventListener('change', filterExpenses);
+            document.getElementById('filterExpenseYear').addEventListener('change', filterExpenses);
+            
+            document.getElementById('filterTransactionType').addEventListener('change', filterTransactions);
+            document.getElementById('filterTransactionDateFrom').addEventListener('change', filterTransactions);
+            document.getElementById('filterTransactionDateTo').addEventListener('change', filterTransactions);
+            document.getElementById('filterTransactionYear').addEventListener('change', filterTransactions);
+            
+            document.getElementById('filterIndividual').addEventListener('change', filterIndividuals);
+            document.getElementById('filterIndividualYear').addEventListener('change', filterIndividuals);
+        }
+
+        // Handle user login
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const pin = document.getElementById('password').value;
+            const activeRoleBtn = document.querySelector('.role-btn.active');
+            const role = activeRoleBtn ? activeRoleBtn.getAttribute('data-role') : 'treasurer';
+            
+            // Check if PIN is correct for the selected role
+            if (rolePINs[role] === pin) {
+                appState.currentRole = role.charAt(0).toUpperCase() + role.slice(1);
+                document.getElementById('currentRole').textContent = appState.currentRole;
+                
+                // Show main app, hide login
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'block';
+                
+                // Initialize dashboard
+                refreshDashboard();
+                showPage('dashboard');
+                
+                // Add to audit log
+                addAuditLog('LOGIN', 'User', `${appState.currentRole} logged in`);
+            } else {
+                alert('Incorrect PIN for the selected role. Please try again.');
+            }
+        }
+
+        // Handle user logout
+        function handleLogout() {
+            appState.currentRole = null;
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('password').value = '';
+        }
+
+        // Show a specific page
+        function showPage(pageId) {
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${pageId}`) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Show selected page
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+                if (page.id === pageId) {
+                    page.classList.add('active');
+                }
+            });
+            
+            // Load page-specific data
+            switch(pageId) {
+                case 'dashboard':
+                    refreshDashboard();
+                    break;
+                case 'contributions':
+                    loadContributions();
+                    break;
+                case 'expenses':
+                    loadExpenses();
+                    break;
+                case 'transactions':
+                    loadTransactions();
+                    break;
+                case 'individuals':
+                    loadIndividualReports();
+                    break;
+                case 'reports':
+                    loadReportOptions();
+                    break;
+                case 'audit':
+                    loadAuditLog();
+                    break;
+            }
+        }
+
+        // Refresh dashboard data and charts
+        function refreshDashboard() {
+            // Calculate totals
+            const totalIncome = appState.contributions.reduce((sum, c) => sum + c.amount, 0);
+            const totalExpenses = appState.expenses.reduce((sum, e) => sum + e.amount, 0);
+            const currentBalance = totalIncome - totalExpenses;
+            const uniqueContributors = [...new Set(appState.contributions.map(c => c.name))].length;
+            
+            // Update dashboard stats
+            document.getElementById('totalIncome').textContent = formatCurrency(totalIncome);
+            document.getElementById('totalExpenses').textContent = formatCurrency(totalExpenses);
+            document.getElementById('currentBalance').textContent = formatCurrency(currentBalance);
+            document.getElementById('totalContributors').textContent = uniqueContributors;
+            
+            // Load recent transactions
+            loadRecentTransactions();
+            
+            // Update charts
+            updateCharts();
+        }
+
+        // Format currency (Naira)
+        function formatCurrency(amount) {
+            return '₦' + amount.toLocaleString('en-NG');
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Income vs Expense Chart
+            const incomeExpenseCtx = document.getElementById('incomeExpenseChart').getContext('2d');
+            window.incomeExpenseChart = new Chart(incomeExpenseCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [
+                        {
+                            label: 'Income',
+                            data: new Array(12).fill(0),
+                            backgroundColor: 'rgba(76, 175, 80, 0.7)',
+                            borderColor: 'rgba(76, 175, 80, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Expenses',
+                            data: new Array(12).fill(0),
+                            backgroundColor: 'rgba(244, 67, 54, 0.7)',
+                            borderColor: 'rgba(244, 67, 54, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '₦' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Top Contributors Chart
+            const topContributorsCtx = document.getElementById('topContributorsChart').getContext('2d');
+            window.topContributorsChart = new Chart(topContributorsCtx, {
+                type: 'pie',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: [
+                            '#2c5aa0', '#6d8cc7', '#4caf50', '#ff9800', '#9c27b0',
+                            '#3f51b5', '#009688', '#795548', '#607d8b', '#e91e63'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update charts with current data
+        function updateCharts() {
+            // Get current year
+            const currentYear = new Date().getFullYear();
+            
+            // Calculate monthly income and expenses for current year
+            const monthlyIncome = new Array(12).fill(0);
+            const monthlyExpenses = new Array(12).fill(0);
+            
+            appState.contributions.forEach(contribution => {
+                const date = new Date(contribution.date);
+                if (date.getFullYear() === currentYear) {
+                    monthlyIncome[date.getMonth()] += contribution.amount;
+                }
+            });
+            
+            appState.expenses.forEach(expense => {
+                const date = new Date(expense.date);
+                if (date.getFullYear() === currentYear) {
+                    monthlyExpenses[date.getMonth()] += expense.amount;
+                }
+            });
+            
+            // Update income vs expense chart
+            window.incomeExpenseChart.data.datasets[0].data = monthlyIncome;
+            window.incomeExpenseChart.data.datasets[1].data = monthlyExpenses;
+            window.incomeExpenseChart.update();
+            
+            // Calculate top contributors
+            const contributorTotals = {};
+            appState.contributions.forEach(contribution => {
+                const date = new Date(contribution.date);
+                if (date.getFullYear() === currentYear) {
+                    if (!contributorTotals[contribution.name]) {
+                        contributorTotals[contribution.name] = 0;
+                    }
+                    contributorTotals[contribution.name] += contribution.amount;
+                }
+            });
+            
+            // Sort contributors by total
+            const sortedContributors = Object.entries(contributorTotals)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+            
+            // Update top contributors chart
+            window.topContributorsChart.data.labels = sortedContributors.map(c => c[0]);
+            window.topContributorsChart.data.datasets[0].data = sortedContributors.map(c => c[1]);
+            window.topContributorsChart.update();
+        }
+
+        // Load recent transactions for dashboard
+        function loadRecentTransactions() {
+            const tbody = document.querySelector('#recentTransactionsTable tbody');
+            tbody.innerHTML = '';
+            
+            // Combine contributions and expenses
+            const allTransactions = [
+                ...appState.contributions.map(c => ({
+                    date: c.date,
+                    name: c.name,
+                    purpose: c.purpose,
+                    amount: c.amount,
+                    type: 'Income'
+                })),
+                ...appState.expenses.map(e => ({
+                    date: e.date,
+                    name: e.description,
+                    purpose: e.category,
+                    amount: e.amount,
+                    type: 'Expense'
+                }))
+            ];
+            
+            // Sort by date (newest first) and take top 10
+            allTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            const recentTransactions = allTransactions.slice(0, 10);
+            
+            // Populate table
+            recentTransactions.forEach(transaction => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${formatDate(transaction.date)}</td>
+                    <td>${transaction.name}</td>
+                    <td>${transaction.purpose}</td>
+                    <td>${formatCurrency(transaction.amount)}</td>
+                    <td><span class="${transaction.type === 'Income' ? 'income-badge' : 'expense-badge'}">${transaction.type}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        // Load contributions table
+        function loadContributions() {
+            const tbody = document.querySelector('#contributionsTable tbody');
+            tbody.innerHTML = '';
+            
+            // Get filtered contributions
+            const filtered = filterContributionsData();
+            
+            // Populate table
+            filtered.forEach(contribution => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${contribution.name}</td>
+                    <td>${formatDate(contribution.date)}</td>
+                    <td>${contribution.purpose}</td>
+                    <td>${formatCurrency(contribution.amount)}</td>
+                    <td>${contribution.method}</td>
+                    <td>${contribution.notes || ''}</td>
+                    <td class="action-buttons">
+                        <button class="action-btn edit-btn" onclick="editContribution(${contribution.id})" ${appState.currentRole === 'Auditor' ? 'disabled' : ''}>
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteContribution(${contribution.id})" ${appState.currentRole === 'Auditor' ? 'disabled' : ''}>
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Update contributor filter dropdown
+            updateContributorFilter();
+        }
+
+        // Filter contributions data based on filter values
+        function filterContributionsData() {
+            const nameFilter = document.getElementById('filterContributorName').value.toLowerCase();
+            const purposeFilter = document.getElementById('filterPurpose').value;
+            const yearFilter = document.getElementById('filterYear').value;
+            
+            return appState.contributions.filter(contribution => {
+                const matchesName = contribution.name.toLowerCase().includes(nameFilter);
+                const matchesPurpose = !purposeFilter || contribution.purpose === purposeFilter;
+                const matchesYear = !yearFilter || new Date(contribution.date).getFullYear().toString() === yearFilter;
+                
+                return matchesName && matchesPurpose && matchesYear;
+            });
+        }
+
+        // Apply filters to contributions table
+        function filterContributions() {
+            loadContributions();
+        }
+
+        // Clear contribution filters
+        function clearContributionFilters() {
+            document.getElementById('filterContributorName').value = '';
+            document.getElementById('filterPurpose').value = '';
+            document.getElementById('filterYear').value = '';
+            loadContributions();
+        }
+
+        // Open contribution modal for adding or editing
+        function openContributionModal(contribution = null) {
+            const modal = document.getElementById('contributionModal');
+            const form = document.getElementById('contributionForm');
+            const modalTitle = document.getElementById('contributionModalTitle');
+            
+            if (contribution) {
+                // Edit mode
+                modalTitle.textContent = 'Edit Contribution';
+                document.getElementById('contributorName').value = contribution.name;
+                document.getElementById('contributionDate').value = contribution.date;
+                document.getElementById('purpose').value = contribution.purpose;
+                document.getElementById('amount').value = contribution.amount;
+                document.getElementById('paymentMethod').value = contribution.method;
+                document.getElementById('notes').value = contribution.notes || '';
+                document.getElementById('contributionId').value = contribution.id;
+            } else {
+                // Add mode
+                modalTitle.textContent = 'Add Contribution';
+                form.reset();
+                document.getElementById('contributionDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('contributionId').value = '';
+            }
+            
+            modal.classList.add('active');
+        }
+
+        // Close contribution modal
+        function closeContributionModal() {
+            document.getElementById('contributionModal').classList.remove('active');
+            document.getElementById('contributionForm').reset();
+        }
+
+        // Handle contribution form submission
+        function handleContributionSubmit(e) {
+            e.preventDefault();
+            
+            const contributionId = document.getElementById('contributionId').value;
+            const contributionData = {
+                name: document.getElementById('contributorName').value.trim(),
+                date: document.getElementById('contributionDate').value,
+                purpose: document.getElementById('purpose').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                method: document.getElementById('paymentMethod').value,
+                notes: document.getElementById('notes').value.trim()
+            };
+            
+            if (contributionId) {
+                // Update existing contribution
+                const index = appState.contributions.findIndex(c => c.id.toString() === contributionId);
+                if (index !== -1) {
+                    const oldContribution = { ...appState.contributions[index] };
+                    appState.contributions[index] = { ...contributionData, id: parseInt(contributionId) };
+                    saveToLocalStorage();
+                    
+                    // Add to audit log
+                    addAuditLog('EDIT', 'Contribution', `${oldContribution.name} - Updated from ${formatCurrency(oldContribution.amount)} to ${formatCurrency(contributionData.amount)}`);
+                }
+            } else {
+                // Add new contribution
+                const newId = appState.contributions.length > 0 ? Math.max(...appState.contributions.map(c => c.id)) + 1 : 1;
+                appState.contributions.push({ ...contributionData, id: newId });
+                saveToLocalStorage();
+                
+                // Add to audit log
+                addAuditLog('ADD', 'Contribution', `${contributionData.name} - ${formatCurrency(contributionData.amount)} for ${contributionData.purpose}`);
+            }
+            
+            closeContributionModal();
+            loadContributions();
+            refreshDashboard();
+            updateCharts();
+        }
+
+        // Edit a contribution
+        window.editContribution = function(id) {
+            const contribution = appState.contributions.find(c => c.id === id);
+            if (contribution) {
+                openContributionModal(contribution);
+            }
+        };
+
+        // Delete a contribution
+        window.deleteContribution = function(id) {
+            if (confirm('Are you sure you want to delete this contribution?')) {
+                const contribution = appState.contributions.find(c => c.id === id);
+                const index = appState.contributions.findIndex(c => c.id === id);
+                
+                if (index !== -1) {
+                    appState.contributions.splice(index, 1);
+                    saveToLocalStorage();
+                    
+                    // Add to audit log
+                    addAuditLog('DELETE', 'Contribution', `${contribution.name} - ${formatCurrency(contribution.amount)}`);
+                    
+                    loadContributions();
+                    refreshDashboard();
+                    updateCharts();
+                }
+            }
+        };
+
+        // Export contributions to CSV
+        function exportContributions() {
+            const filtered = filterContributionsData();
+            const csvContent = convertToCSV(filtered, ['name', 'date', 'purpose', 'amount', 'method', 'notes']);
+            downloadCSV(csvContent, 'cac-contributions.csv');
+        }
+
+        // Load expenses table
+        function loadExpenses() {
+            const tbody = document.querySelector('#expensesTable tbody');
+            tbody.innerHTML = '';
+            
+            // Get filtered expenses
+            const filtered = filterExpensesData();
+            
+            // Populate table
+            filtered.forEach(expense => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${formatDate(expense.date)}</td>
+                    <td>${expense.category}</td>
+                    <td>${expense.description}</td>
+                    <td>${formatCurrency(expense.amount)}</td>
+                    <td>${expense.approvedBy}</td>
+                    <td class="action-buttons">
+                        <button class="action-btn edit-btn" onclick="editExpense(${expense.id})" ${appState.currentRole === 'Auditor' ? 'disabled' : ''}>
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteExpense(${expense.id})" ${appState.currentRole === 'Auditor' ? 'disabled' : ''}>
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Filter expenses data based on filter values
+        function filterExpensesData() {
+            const categoryFilter = document.getElementById('filterExpenseCategory').value;
+            const yearFilter = document.getElementById('filterExpenseYear').value;
+            
+            return appState.expenses.filter(expense => {
+                const matchesCategory = !categoryFilter || expense.category === categoryFilter;
+                const matchesYear = !yearFilter || new Date(expense.date).getFullYear().toString() === yearFilter;
+                
+                return matchesCategory && matchesYear;
+            });
+        }
+
+        // Apply filters to expenses table
+        function filterExpenses() {
+            loadExpenses();
+        }
+
+        // Clear expense filters
+        function clearExpenseFilters() {
+            document.getElementById('filterExpenseCategory').value = '';
+            document.getElementById('filterExpenseYear').value = '';
+            loadExpenses();
+        }
+
+        // Open expense modal for adding or editing
+        function openExpenseModal(expense = null) {
+            const modal = document.getElementById('expenseModal');
+            const form = document.getElementById('expenseForm');
+            const modalTitle = document.getElementById('expenseModalTitle');
+            
+            if (expense) {
+                // Edit mode
+                modalTitle.textContent = 'Edit Expense';
+                document.getElementById('expenseDate').value = expense.date;
+                document.getElementById('expenseCategory').value = expense.category;
+                document.getElementById('expenseDescription').value = expense.description;
+                document.getElementById('expenseAmount').value = expense.amount;
+                document.getElementById('approvedBy').value = expense.approvedBy;
+                document.getElementById('expenseId').value = expense.id;
+            } else {
+                // Add mode
+                modalTitle.textContent = 'Add Expense';
+                form.reset();
+                document.getElementById('expenseDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('expenseId').value = '';
+            }
+            
+            modal.classList.add('active');
+        }
+
+        // Close expense modal
+        function closeExpenseModal() {
+            document.getElementById('expenseModal').classList.remove('active');
+            document.getElementById('expenseForm').reset();
+        }
+
+        // Handle expense form submission
+        function handleExpenseSubmit(e) {
+            e.preventDefault();
+            
+            const expenseId = document.getElementById('expenseId').value;
+            const expenseData = {
+                date: document.getElementById('expenseDate').value,
+                category: document.getElementById('expenseCategory').value,
+                description: document.getElementById('expenseDescription').value.trim(),
+                amount: parseFloat(document.getElementById('expenseAmount').value),
+                approvedBy: document.getElementById('approvedBy').value.trim()
+            };
+            
+            if (expenseId) {
+                // Update existing expense
+                const index = appState.expenses.findIndex(e => e.id.toString() === expenseId);
+                if (index !== -1) {
+                    const oldExpense = { ...appState.expenses[index] };
+                    appState.expenses[index] = { ...expenseData, id: parseInt(expenseId) };
+                    saveToLocalStorage();
+                    
+                    // Add to audit log
+                    addAuditLog('EDIT', 'Expense', `${oldExpense.description} - Updated from ${formatCurrency(oldExpense.amount)} to ${formatCurrency(expenseData.amount)}`);
+                }
+            } else {
+                // Add new expense
+                const newId = appState.expenses.length > 0 ? Math.max(...appState.expenses.map(e => e.id)) + 1 : 1;
+                appState.expenses.push({ ...expenseData, id: newId });
+                saveToLocalStorage();
+                
+                // Add to audit log
+                addAuditLog('ADD', 'Expense', `${expenseData.description} - ${formatCurrency(expenseData.amount)} for ${expenseData.category}`);
+            }
+            
+            closeExpenseModal();
+            loadExpenses();
+            refreshDashboard();
+            updateCharts();
+        }
+
+        // Edit an expense
+        window.editExpense = function(id) {
+            const expense = appState.expenses.find(e => e.id === id);
+            if (expense) {
+                openExpenseModal(expense);
+            }
+        };
+
+        // Delete an expense
+        window.deleteExpense = function(id) {
+            if (confirm('Are you sure you want to delete this expense?')) {
+                const expense = appState.expenses.find(e => e.id === id);
+                const index = appState.expenses.findIndex(e => e.id === id);
+                
+                if (index !== -1) {
+                    appState.expenses.splice(index, 1);
+                    saveToLocalStorage();
+                    
+                    // Add to audit log
+                    addAuditLog('DELETE', 'Expense', `${expense.description} - ${formatCurrency(expense.amount)}`);
+                    
+                    loadExpenses();
+                    refreshDashboard();
+                    updateCharts();
+                }
+            }
+        };
+
+        // Export expenses to CSV
+        function exportExpenses() {
+            const filtered = filterExpensesData();
+            const csvContent = convertToCSV(filtered, ['date', 'category', 'description', 'amount', 'approvedBy']);
+            downloadCSV(csvContent, 'cac-expenses.csv');
+        }
+
+        // Load all transactions
+        function loadTransactions() {
+            const tbody = document.querySelector('#transactionsTable tbody');
+            tbody.innerHTML = '';
+            
+            // Get filtered transactions
+            const filtered = filterTransactionsData();
+            
+            // Populate table
+            filtered.forEach(transaction => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${formatDate(transaction.date)}</td>
+                    <td>${transaction.name}</td>
+                    <td>${transaction.purpose}</td>
+                    <td>${formatCurrency(transaction.amount)}</td>
+                    <td><span class="${transaction.type === 'Income' ? 'income-badge' : 'expense-badge'}">${transaction.type}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Filter transactions data
+        function filterTransactionsData() {
+            const typeFilter = document.getElementById('filterTransactionType').value;
+            const dateFrom = document.getElementById('filterTransactionDateFrom').value;
+            const dateTo = document.getElementById('filterTransactionDateTo').value;
+            const yearFilter = document.getElementById('filterTransactionYear').value;
+            
+            // Combine contributions and expenses
+            let transactions = [
+                ...appState.contributions.map(c => ({
+                    date: c.date,
+                    name: c.name,
+                    purpose: c.purpose,
+                    amount: c.amount,
+                    type: 'Income'
+                })),
+                ...appState.expenses.map(e => ({
+                    date: e.date,
+                    name: e.description,
+                    purpose: e.category,
+                    amount: e.amount,
+                    type: 'Expense'
+                }))
+            ];
+            
+            // Apply filters
+            return transactions.filter(transaction => {
+                const matchesType = !typeFilter || transaction.type === typeFilter;
+                const matchesDateFrom = !dateFrom || new Date(transaction.date) >= new Date(dateFrom);
+                const matchesDateTo = !dateTo || new Date(transaction.date) <= new Date(dateTo);
+                const matchesYear = !yearFilter || new Date(transaction.date).getFullYear().toString() === yearFilter;
+                
+                return matchesType && matchesDateFrom && matchesDateTo && matchesYear;
+            });
+        }
+
+        // Apply filters to transactions table
+        function filterTransactions() {
+            loadTransactions();
+        }
+
+        // Clear transaction filters
+        function clearTransactionFilters() {
+            document.getElementById('filterTransactionType').value = '';
+            document.getElementById('filterTransactionDateFrom').value = '';
+            document.getElementById('filterTransactionDateTo').value = '';
+            document.getElementById('filterTransactionYear').value = '';
+            loadTransactions();
+        }
+
+        // Export transactions to CSV
+        function exportTransactions() {
+            const filtered = filterTransactionsData();
+            const csvContent = convertToCSV(filtered, ['date', 'name', 'purpose', 'amount', 'type']);
+            downloadCSV(csvContent, 'cac-transactions.csv');
+        }
+
+        // Load individual reports
+        function loadIndividualReports() {
+            const tbody = document.querySelector('#individualsTable tbody');
+            tbody.innerHTML = '';
+            
+            // Get filtered data
+            const filtered = filterIndividualsData();
+            
+            // Group by contributor
+            const contributorGroups = {};
+            filtered.forEach(contribution => {
+                if (!contributorGroups[contribution.name]) {
+                    contributorGroups[contribution.name] = [];
+                }
+                contributorGroups[contribution.name].push(contribution);
+            });
+            
+            // Calculate summary for each contributor
+            Object.keys(contributorGroups).forEach(name => {
+                const contributions = contributorGroups[name];
+                const total = contributions.reduce((sum, c) => sum + c.amount, 0);
+                const count = contributions.length;
+                const lastDate = contributions.reduce((latest, c) => {
+                    return new Date(c.date) > new Date(latest) ? c.date : latest;
+                }, contributions[0].date);
+                const largest = Math.max(...contributions.map(c => c.amount));
+                const average = total / count;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><a href="#" onclick="showIndividualDetail('${name}')">${name}</a></td>
+                    <td>${formatCurrency(total)}</td>
+                    <td>${count}</td>
+                    <td>${formatDate(lastDate)}</td>
+                    <td>${formatCurrency(largest)}</td>
+                    <td>${formatCurrency(average)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Filter individuals data
+        function filterIndividualsData() {
+            const nameFilter = document.getElementById('filterIndividual').value;
+            const yearFilter = document.getElementById('filterIndividualYear').value;
+            
+            return appState.contributions.filter(contribution => {
+                const matchesName = !nameFilter || contribution.name === nameFilter;
+                const matchesYear = !yearFilter || new Date(contribution.date).getFullYear().toString() === yearFilter;
+                
+                return matchesName && matchesYear;
+            });
+        }
+
+        // Apply filters to individuals table
+        function filterIndividuals() {
+            loadIndividualReports();
+        }
+
+        // Show individual detail report
+        window.showIndividualDetail = function(name) {
+            const yearFilter = document.getElementById('filterIndividualYear').value;
+            const contributions = appState.contributions.filter(c => {
+                const matchesName = c.name === name;
+                const matchesYear = !yearFilter || new Date(c.date).getFullYear().toString() === yearFilter;
+                return matchesName && matchesYear;
+            });
+            
+            const total = contributions.reduce((sum, c) => sum + c.amount, 0);
+            
+            let detailHTML = `
+                <div class="report-card">
+                    <h3>Contribution Details for ${name}</h3>
+                    <p><strong>Total Contributions:</strong> ${formatCurrency(total)}</p>
+                    <p><strong>Number of Contributions:</strong> ${contributions.length}</p>
+                    
+                    <table style="width: 100%; margin-top: 1rem;">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Purpose</th>
+                                <th>Amount</th>
+                                <th>Payment Method</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            contributions.forEach(contribution => {
+                detailHTML += `
+                    <tr>
+                        <td>${formatDate(contribution.date)}</td>
+                        <td>${contribution.purpose}</td>
+                        <td>${formatCurrency(contribution.amount)}</td>
+                        <td>${contribution.method}</td>
+                        <td>${contribution.notes || ''}</td>
+                    </tr>
+                `;
+            });
+            
+            detailHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            document.getElementById('individualDetailReport').innerHTML = detailHTML;
+            document.getElementById('individualDetailReport').style.display = 'block';
+        };
+
+        // Print individual report
+        function printIndividualReport() {
+            window.print();
+        }
+
+        // Load report options
+        function loadReportOptions() {
+            // Populate year filter for reports
+            populateYearFilter('reportYear');
+        }
+
+        // Generate monthly report
+        function generateMonthlyReport() {
+            const month = parseInt(document.getElementById('reportMonth').value);
+            const year = parseInt(document.getElementById('reportYear').value);
+            
+            // Filter contributions and expenses for selected month and year
+            const monthlyContributions = appState.contributions.filter(c => {
+                const date = new Date(c.date);
+                return date.getMonth() + 1 === month && date.getFullYear() === year;
+            });
+            
+            const monthlyExpenses = appState.expenses.filter(e => {
+                const date = new Date(e.date);
+                return date.getMonth() + 1 === month && date.getFullYear() === year;
+            });
+            
+            const totalIncome = monthlyContributions.reduce((sum, c) => sum + c.amount, 0);
+            const totalExpenses = monthlyExpenses.reduce((sum, e) => sum + e.amount, 0);
+            const netBalance = totalIncome - totalExpenses;
+            
+            // Group contributions by purpose
+            const contributionsByPurpose = {};
+            monthlyContributions.forEach(c => {
+                if (!contributionsByPurpose[c.purpose]) {
+                    contributionsByPurpose[c.purpose] = 0;
+                }
+                contributionsByPurpose[c.purpose] += c.amount;
+            });
+            
+            // Group expenses by category
+            const expensesByCategory = {};
+            monthlyExpenses.forEach(e => {
+                if (!expensesByCategory[e.category]) {
+                    expensesByCategory[e.category] = 0;
+                }
+                expensesByCategory[e.category] += e.amount;
+            });
+            
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 
+                               'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            let reportHTML = `
+                <h3>Monthly Financial Report - ${monthNames[month-1]} ${year}</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1.5rem 0;">
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #666;">Total Income</h4>
+                        <div style="font-size: 1.8rem; font-weight: 700; color: #4caf50;">${formatCurrency(totalIncome)}</div>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #666;">Total Expenses</h4>
+                        <div style="font-size: 1.8rem; font-weight: 700; color: #f44336;">${formatCurrency(totalExpenses)}</div>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #666;">Net Balance</h4>
+                        <div style="font-size: 1.8rem; font-weight: 700; color: ${netBalance >= 0 ? '#4caf50' : '#f44336'};">${formatCurrency(netBalance)}</div>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                    <div>
+                        <h4>Income by Purpose</h4>
+                        <table style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>Purpose</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+            
+            Object.entries(contributionsByPurpose).forEach(([purpose, amount]) => {
+                reportHTML += `
+                    <tr>
+                        <td>${purpose}</td>
+                        <td>${formatCurrency(amount)}</td>
+                    </tr>
+                `;
+            });
+            
+            reportHTML += `
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div>
+                        <h4>Expenses by Category</h4>
+                        <table style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+            
+            Object.entries(expensesByCategory).forEach(([category, amount]) => {
+                reportHTML += `
+                    <tr>
+                        <td>${category}</td>
+                        <td>${formatCurrency(amount)}</td>
+                    </tr>
+                `;
+            });
+            
+            reportHTML += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('monthlyReport').innerHTML = reportHTML;
+            document.getElementById('monthlyReport').style.display = 'block';
+            document.getElementById('yearlyReport').style.display = 'none';
+        }
+
+        // Generate yearly report
+        function generateYearlyReport() {
+            const year = parseInt(document.getElementById('reportYear').value);
+            
+            // Filter contributions and expenses for selected year
+            const yearlyContributions = appState.contributions.filter(c => {
+                const date = new Date(c.date);
+                return date.getFullYear() === year;
+            });
+            
+            const yearlyExpenses = appState.expenses.filter(e => {
+                const date = new Date(e.date);
+                return date.getFullYear() === year;
+            });
+            
+            const totalIncome = yearlyContributions.reduce((sum, c) => sum + c.amount, 0);
+            const totalExpenses = yearlyExpenses.reduce((sum, e) => sum + e.amount, 0);
+            const netBalance = totalIncome - totalExpenses;
+            
+            // Calculate monthly totals
+            const monthlyIncome = new Array(12).fill(0);
+            const monthlyExpenses = new Array(12).fill(0);
+            
+            yearlyContributions.forEach(c => {
+                const month = new Date(c.date).getMonth();
+                monthlyIncome[month] += c.amount;
+            });
+            
+            yearlyExpenses.forEach(e => {
+                const month = new Date(e.date).getMonth();
+                monthlyExpenses[month] += e.amount;
+            });
+            
+            // Group contributions by purpose
+            const contributionsByPurpose = {};
+            yearlyContributions.forEach(c => {
+                if (!contributionsByPurpose[c.purpose]) {
+                    contributionsByPurpose[c.purpose] = 0;
+                }
+                contributionsByPurpose[c.purpose] += c.amount;
+            });
+            
+            // Group expenses by category
+            const expensesByCategory = {};
+            yearlyExpenses.forEach(e => {
+                if (!expensesByCategory[e.category]) {
+                    expensesByCategory[e.category] = 0;
+                }
+                expensesByCategory[e.category] += e.amount;
+            });
+            
+            // Top contributors
+            const contributorTotals = {};
+            yearlyContributions.forEach(c => {
+                if (!contributorTotals[c.name]) {
+                    contributorTotals[c.name] = 0;
+                }
+                contributorTotals[c.name] += c.amount;
+            });
+            
+            const topContributors = Object.entries(contributorTotals)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+            
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                               'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            
+            let reportHTML = `
+                <h3>Yearly Financial Report - ${year}</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1.5rem 0;">
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #666;">Total Income</h4>
+                        <div style="font-size: 1.8rem; font-weight: 700; color: #4caf50;">${formatCurrency(totalIncome)}</div>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #666;">Total Expenses</h4>
+                        <div style="font-size: 1.8rem; font-weight: 700; color: #f44336;">${formatCurrency(totalExpenses)}</div>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #666;">Net Balance</h4>
+                        <div style="font-size: 1.8rem; font-weight: 700; color: ${netBalance >= 0 ? '#4caf50' : '#f44336'};">${formatCurrency(netBalance)}</div>
+                    </div>
+                </div>
+                
+                <div style="margin: 2rem 0;">
+                    <h4>Monthly Income vs Expenses</h4>
+                    <canvas id="yearlyChart" height="100"></canvas>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                    <div>
+                        <h4>Top 5 Contributors</h4>
+                        <table style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+            
+            topContributors.forEach(([name, amount]) => {
+                reportHTML += `
+                    <tr>
+                        <td>${name}</td>
+                        <td>${formatCurrency(amount)}</td>
+                    </tr>
+                `;
+            });
+            
+            reportHTML += `
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div>
+                        <h4>Income by Purpose</h4>
+                        <table style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>Purpose</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+            
+            Object.entries(contributionsByPurpose).forEach(([purpose, amount]) => {
+                reportHTML += `
+                    <tr>
+                        <td>${purpose}</td>
+                        <td>${formatCurrency(amount)}</td>
+                    </tr>
+                `;
+            });
+            
+            reportHTML += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('yearlyReport').innerHTML = reportHTML;
+            document.getElementById('yearlyReport').style.display = 'block';
+            document.getElementById('monthlyReport').style.display = 'none';
+            
+            // Create yearly chart
+            const ctx = document.getElementById('yearlyChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: monthNames,
+                    datasets: [
+                        {
+                            label: 'Income',
+                            data: monthlyIncome,
+                            backgroundColor: 'rgba(76, 175, 80, 0.7)',
+                            borderColor: 'rgba(76, 175, 80, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Expenses',
+                            data: monthlyExpenses,
+                            backgroundColor: 'rgba(244, 67, 54, 0.7)',
+                            borderColor: 'rgba(244, 67, 54, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '₦' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Print report
+        function printReport() {
+            window.print();
+        }
+
+        // Load audit log
+        function loadAuditLog() {
+            const auditLogContent = document.getElementById('auditLogContent');
+            auditLogContent.innerHTML = '';
+            
+            appState.auditLog.forEach(log => {
+                const logItem = document.createElement('div');
+                logItem.className = 'audit-log-item';
+                
+                const actionClass = `audit-${log.action.toLowerCase()}`;
+                
+                logItem.innerHTML = `
+                    <div>
+                        <span class="audit-action ${actionClass}">${log.action}</span>
+                        <span class="audit-details">${log.entity}: ${log.details}</span>
+                    </div>
+                    <div>
+                        <span class="audit-time">${log.timestamp} by ${log.user}</span>
+                    </div>
+                `;
+                
+                auditLogContent.appendChild(logItem);
+            });
+        }
+
+        // Add entry to audit log
+        function addAuditLog(action, entity, details) {
+            const now = new Date();
+            const timestamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            
+            const newLog = {
+                id: appState.auditLog.length > 0 ? Math.max(...appState.auditLog.map(l => l.id)) + 1 : 1,
+                action,
+                entity,
+                details,
+                timestamp,
+                user: appState.currentRole
+            };
+            
+            appState.auditLog.unshift(newLog);
+            saveToLocalStorage();
+            
+            // Reload audit log if on audit page
+            if (document.getElementById('audit').classList.contains('active')) {
+                loadAuditLog();
+            }
+        }
+
+        // Clear audit log
+        function clearAuditLog() {
+            if (confirm('Are you sure you want to clear the audit log? This action cannot be undone.')) {
+                appState.auditLog = [];
+                saveToLocalStorage();
+                loadAuditLog();
+            }
+        }
+
+        // Populate year filters
+        function populateYearFilters() {
+            const years = new Set();
+            
+            // Add years from contributions
+            appState.contributions.forEach(c => {
+                years.add(new Date(c.date).getFullYear());
+            });
+            
+            // Add years from expenses
+            appState.expenses.forEach(e => {
+                years.add(new Date(e.date).getFullYear());
+            });
+            
+            // Add current year if no data exists
+            if (years.size === 0) {
+                years.add(new Date().getFullYear());
+            }
+            
+            // Convert to array and sort descending
+            const yearsArray = Array.from(years).sort((a, b) => b - a);
+            
+            // Update all year filters
+            const yearSelectors = [
+                'filterYear', 'filterExpenseYear', 'filterTransactionYear', 
+                'filterIndividualYear', 'reportYear'
+            ];
+            
+            yearSelectors.forEach(selectorId => {
+                const selector = document.getElementById(selectorId);
+                selector.innerHTML = '<option value="">All Years</option>';
+                
+                yearsArray.forEach(year => {
+                    const option = document.createElement('option');
+                    option.value = year;
+                    option.textContent = year;
+                    selector.appendChild(option);
+                });
+            });
+        }
+
+        // Populate specific year filter
+        function populateYearFilter(selectorId) {
+            const years = new Set();
+            
+            appState.contributions.forEach(c => {
+                years.add(new Date(c.date).getFullYear());
+            });
+            
+            appState.expenses.forEach(e => {
+                years.add(new Date(e.date).getFullYear());
+            });
+            
+            if (years.size === 0) {
+                years.add(new Date().getFullYear());
+            }
+            
+            const yearsArray = Array.from(years).sort((a, b) => b - a);
+            const selector = document.getElementById(selectorId);
+            selector.innerHTML = '<option value="">Select Year</option>';
+            
+            yearsArray.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === new Date().getFullYear()) {
+                    option.selected = true;
+                }
+                selector.appendChild(option);
+            });
+        }
+
+        // Update contributor filter dropdown
+        function updateContributorFilter() {
+            const contributorNames = [...new Set(appState.contributions.map(c => c.name))].sort();
+            const filterIndividual = document.getElementById('filterIndividual');
+            
+            filterIndividual.innerHTML = '<option value="">All Contributors</option>';
+            contributorNames.forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                filterIndividual.appendChild(option);
+            });
+        }
+
+        // Convert data to CSV
+        function convertToCSV(data, fields) {
+            const headers = fields.join(',');
+            const rows = data.map(item => {
+                return fields.map(field => {
+                    let value = item[field];
+                    // Handle values that might contain commas
+                    if (typeof value === 'string' && value.includes(',')) {
+                        value = `"${value}"`;
+                    }
+                    return value;
+                }).join(',');
+            });
+            
+            return [headers, ...rows].join('\n');
+        }
+
+        // Download CSV file
+        function downloadCSV(csvContent, fileName) {
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            
+            if (navigator.msSaveBlob) {
+                // For IE
+                navigator.msSaveBlob(blob, fileName);
+            } else {
+                // For other browsers
+                link.href = URL.createObjectURL(blob);
+                link.setAttribute('download', fileName);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+    </script>
+</body>
+</html>
