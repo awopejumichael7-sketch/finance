@@ -1430,6 +1430,9 @@
 
         // Application initialization
         function initializeApp() {
+            // Set up initial charts first so they exist when data loads
+            initializeCharts();
+
             // Load data from localStorage first (for immediate display)
             loadFromLocalStorage();
             
@@ -1446,9 +1449,6 @@
             
             // Set up year filters
             populateYearFilters();
-            
-            // Set up initial charts
-            initializeCharts();
         }
         
         // Load data from localStorage
@@ -1857,9 +1857,11 @@
             });
             
             // Update income vs expense chart
-            window.incomeExpenseChart.data.datasets[0].data = monthlyIncome;
-            window.incomeExpenseChart.data.datasets[1].data = monthlyExpenses;
-            window.incomeExpenseChart.update();
+            if (window.incomeExpenseChart) {
+                window.incomeExpenseChart.data.datasets[0].data = monthlyIncome;
+                window.incomeExpenseChart.data.datasets[1].data = monthlyExpenses;
+                window.incomeExpenseChart.update();
+            }
             
             // Calculate top contributors
             const contributorTotals = {};
@@ -1879,9 +1881,11 @@
                 .slice(0, 5);
             
             // Update top contributors chart
-            window.topContributorsChart.data.labels = sortedContributors.map(c => c[0]);
-            window.topContributorsChart.data.datasets[0].data = sortedContributors.map(c => c[1]);
-            window.topContributorsChart.update();
+            if (window.topContributorsChart) {
+                window.topContributorsChart.data.labels = sortedContributors.map(c => c[0]);
+                window.topContributorsChart.data.datasets[0].data = sortedContributors.map(c => c[1]);
+                window.topContributorsChart.update();
+            }
         }
 
         // Load recent transactions for dashboard
