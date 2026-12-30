@@ -9,6 +9,7 @@
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <style>
         :root {
             --primary-color: #2c5aa0;
@@ -750,6 +751,19 @@
             font-size: 0.8rem;
             color: var(--gray-color);
         }
+
+        tfoot td { font-weight: 700; background-color: #f8f9fa; border-top: 2px solid #ddd; }
+        .breakdown th, .breakdown td { padding: 0.6rem; white-space: nowrap; }
+
+        @media print {
+            .header, .sidebar, .filters, .page-actions { display: none !important; }
+            .app-container, .main-content, .content-area { height: auto !important; overflow: visible !important; }
+            .main-content { display: block; }
+            .table-container, .table-responsive { overflow: visible; box-shadow: none; }
+            .breakdown th, .breakdown td { padding: 3px; font-size: 7.5pt; }
+            @page { size: landscape; }
+        }
+        [hidden] { display: none !important; }
     </style>
 </head>
 <body>
@@ -759,18 +773,17 @@
             <h1><i class="fas fa-church"></i> CAC Good Works Assembly</h1>
             <p>Finance & Contribution Tracking System</p>
             
-            <div class="role-selector">
-                <button class="role-btn active" data-role="treasurer">Treasurer</button>
-                <button class="role-btn" data-role="auditor">Auditor</button>
-                <button class="role-btn" data-role="admin">Admin</button>
-            </div>
-            
             <form class="login-form" id="loginForm">
                 <div class="form-group">
-                    <label for="password">Enter PIN</label>
-                    <input type="password" id="password" placeholder="4-digit PIN" maxlength="4" required>
+                    <label for="email">Email</label>
+                    <input type="email" id="email" autocomplete="username" required>
                 </div>
-                <button type="submit">Access System</button>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit">Sign In</button>
+                <div id="loginError" role="alert" style="color: var(--danger-color); margin-top: 1rem;"></div>
             </form>
             
             <div style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--gray-color);">
@@ -940,6 +953,8 @@
                                 <option value="Evangelism">Evangelism</option>
                                 <option value="Project">Project</option>
                                 <option value="Thanksgiving">Thanksgiving</option>
+                                <option value="Sunday School">Sunday School</option>
+                                <option value="Midweek Service">Midweek Service</option>
                                 <option value="Others">Others</option>
                             </select>
                         </div>
@@ -1130,6 +1145,11 @@
                                 <!-- Years will be populated dynamically -->
                             </select>
                         </div>
+                        <div class="filter-group">
+                            <label for="filterIndividualMonth">Month</label>
+                            <select id="filterIndividualMonth"><option value="">All Months</option></select>
+                        </div>
+                        <button class="clear-filters" id="clearIndividualFilters">Clear Filters</button>
                     </div>
 
                     <div class="table-container">
@@ -1154,6 +1174,8 @@
                             </table>
                         </div>
                     </div>
+
+                    <div id="monthlyBreakdown"></div>
 
                     <div id="individualDetailReport" style="display: none;">
                         <!-- Individual detail report will be shown here -->
@@ -1264,6 +1286,8 @@
                             <option value="Evangelism">Evangelism</option>
                             <option value="Project">Project</option>
                             <option value="Thanksgiving">Thanksgiving</option>
+                            <option value="Sunday School">Sunday School</option>
+                            <option value="Midweek Service">Midweek Service</option>
                             <option value="Others">Others</option>
                         </select>
                     </div>
@@ -1354,10 +1378,11 @@
         };
 
         // Initialize Firebase
-        let db;
+        let db, auth;
         try {
             firebase.initializeApp(firebaseConfig);
             db = firebase.firestore();
+            auth = firebase.auth();
             
             // Enable Offline Persistence
             db.enablePersistence()
@@ -1381,43 +1406,11 @@
             contributions: [],
             expenses: [],
             auditLog: [],
-            sortConfig: { key: null, direction: 'asc' }
+            sortConfig: { key: null, direction: 'asc' },
+            detailName: ''
         };
 
-        // Sample data for initial testing
-        const sampleContributions = [
-            { id: 1, name: "Bro Korede", date: "2026-10-15", purpose: "Tithe", amount: 50000, method: "Transfer", notes: "Monthly tithe" },
-            { id: 2, name: "Sis Shade", date: "2026-10-18", purpose: "Offering", amount: 15000, method: "Cash", notes: "Sunday service" },
-            { id: 3, name: "Bro Tolu", date: "2026-10-20", purpose: "Project", amount: 100000, method: "Transfer", notes: "Building project" },
-            { id: 4, name: "Ayaba", date: "2026-10-22", purpose: "Welfare", amount: 20000, method: "POS", notes: "For church welfare" },
-            { id: 5, name: "Elder", date: "2026-10-25", purpose: "Thanksgiving", amount: 25000, method: "Cash", notes: "Thanksgiving offering" },
-            { id: 6, name: "Bro Moses", date: "2026-10-28", purpose: "Seed", amount: 30000, method: "Transfer", notes: "Sowing seed" },
-            { id: 7, name: "Mrs Ajidagba", date: "2026-11-01", purpose: "Tithe", amount: 45000, method: "Transfer", notes: "Monthly tithe" },
-            { id: 8, name: "Bro Abraham", date: "2026-11-05", purpose: "Evangelism", amount: 15000, method: "Cash", notes: "Evangelism outreach" }
-        ];
-
-        const sampleExpenses = [
-            { id: 1, date: "2023-10-10", category: "Utilities", description: "Electricity bill payment", amount: 15000, approvedBy: "Pastor James" },
-            { id: 2, date: "2023-10-12", category: "Admin", description: "Office supplies purchase", amount: 8000, approvedBy: "Deacon Samuel" },
-            { id: 3, date: "2023-10-15", category: "Welfare", description: "Support for member in need", amount: 25000, approvedBy: "Pastor James" },
-            { id: 4, date: "2023-10-20", category: "Projects", description: "Church renovation materials", amount: 120000, approvedBy: "Deacon Samuel" },
-            { id: 5, date: "2023-10-25", category: "Evangelism", description: "Outreach program materials", amount: 30000, approvedBy: "Pastor James" },
-            { id: 6, date: "2023-11-02", category: "Admin", description: "Internet subscription", amount: 12000, approvedBy: "Deacon Samuel" }
-        ];
-
-        const sampleAuditLog = [
-            { id: 1, action: "ADD", entity: "Contribution", details: "John Doe - ₦50,000", timestamp: "2023-10-15 10:30:00", user: "Treasurer" },
-            { id: 2, action: "ADD", entity: "Expense", details: "Electricity bill - ₦15,000", timestamp: "2023-10-10 14:20:00", user: "Treasurer" },
-            { id: 3, action: "EDIT", entity: "Contribution", details: "Jane Smith - Updated amount to ₦15,000", timestamp: "2023-10-18 09:15:00", user: "Treasurer" },
-            { id: 4, action: "DELETE", entity: "Expense", details: "Office supplies - ₦8,000", timestamp: "2023-10-12 16:45:00", user: "Admin" }
-        ];
-
-        // PIN configuration for different roles
-        const rolePINs = {
-            treasurer: "1234",
-            auditor: "5678",
-            admin: "9999"
-        };
+        const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
         // Initialize the application
         document.addEventListener('DOMContentLoaded', function() {
@@ -1433,11 +1426,10 @@
             // Set up initial charts first so they exist when data loads
             initializeCharts();
 
-            // Load data from localStorage first (for immediate display)
-            loadFromLocalStorage();
+            // Remove copies of records left on this device by the previous version
+            ['cacContributions', 'cacExpenses', 'cacAuditLog'].forEach(k => localStorage.removeItem(k));
             
-            // Setup Firebase Listeners (will update/override with cloud data)
-            setupFirebaseListeners();
+            if (auth) watchSignIn();
             
             // Set current date as default in date fields
             const today = new Date().toISOString().split('T')[0];
@@ -1451,154 +1443,33 @@
             populateYearFilters();
         }
         
-        // Load data from localStorage
-        function loadFromLocalStorage() {
-            try {
-                const savedContributions = localStorage.getItem('cacContributions');
-                const savedExpenses = localStorage.getItem('cacExpenses');
-                const savedAuditLog = localStorage.getItem('cacAuditLog');
-                
-                if (savedContributions) appState.contributions = JSON.parse(savedContributions);
-                if (savedExpenses) appState.expenses = JSON.parse(savedExpenses);
-                if (savedAuditLog) appState.auditLog = JSON.parse(savedAuditLog);
-                
-                // Refresh UI with local data immediately
-                refreshDashboard();
-            } catch (error) {
-                console.error('Error loading data from localStorage:', error);
-            }
-        }
-
-        // Save data to localStorage (Backup/Offline)
-        function saveToLocalStorage() {
-            try {
-                localStorage.setItem('cacContributions', JSON.stringify(appState.contributions));
-                localStorage.setItem('cacExpenses', JSON.stringify(appState.expenses));
-                localStorage.setItem('cacAuditLog', JSON.stringify(appState.auditLog));
-            } catch (error) {
-                console.error('Error saving data to localStorage:', error);
-            }
-        }
-
-        // Seed Database if empty
-        function checkAndSeedData() {
-            if (!db) return;
-            
-            // Check if contributions collection is empty
-            db.collection('contributions').get().then(snap => {
-                if (snap.size === 0) {
-                    console.log("Seeding contributions...");
-                    const batch = db.batch();
-                    sampleContributions.forEach(doc => {
-                        const newDocRef = db.collection('contributions').doc(); // Auto-ID
-                        // Remove numeric ID to let Firebase handle it, or keep it as a field
-                        const { id, ...data } = doc; 
-                        batch.set(newDocRef, data);
-                    });
-                    batch.commit().then(() => console.log("Contributions seeded"));
-                }
-            });
-
-            // Check if expenses collection is empty
-            db.collection('expenses').get().then(snap => {
-                if (snap.size === 0) {
-                    console.log("Seeding expenses...");
-                    const batch = db.batch();
-                    sampleExpenses.forEach(doc => {
-                        const newDocRef = db.collection('expenses').doc();
-                        const { id, ...data } = doc;
-                        batch.set(newDocRef, data);
-                    });
-                    batch.commit().then(() => console.log("Expenses seeded"));
-                }
-            });
-            
-            // Check if auditLog is empty
-            db.collection('auditLog').get().then(snap => {
-                if (snap.size === 0) {
-                    const batch = db.batch();
-                    sampleAuditLog.forEach(doc => {
-                        const newDocRef = db.collection('auditLog').doc();
-                        const { id, ...data } = doc;
-                        batch.set(newDocRef, data);
-                    });
-                    batch.commit();
-                }
-            });
-        }
-
-        // Setup Real-time Firebase Listeners
+        // Data is only requested after sign-in; Firestore rules enforce this on the server
         function setupFirebaseListeners() {
-            if (!db) return;
-            
-            // Run seed check once on load
-            checkAndSeedData();
-
-            // Contributions
-            db.collection('contributions').onSnapshot(snapshot => {
-                const firebaseContributions = snapshot.docs.map(doc => ({
-                    id: doc.id,
-                    ...doc.data()
-                }));
-                
-                // Update app state
-                appState.contributions = firebaseContributions;
-                
-                // Sync to local storage for backup
-                saveToLocalStorage();
-                
-                // Refresh active views
-                if(document.getElementById('contributions').classList.contains('active')) loadContributions();
-                refreshDashboard(); // Always refresh dashboard stats
-                if(document.getElementById('transactions').classList.contains('active')) loadTransactions();
-                if(document.getElementById('individuals').classList.contains('active')) loadIndividualReports();
-                
-                populateYearFilters();
-            }, err => console.error("Contributions Error:", err));
-
-            // Expenses
-            db.collection('expenses').onSnapshot(snapshot => {
-                const firebaseExpenses = snapshot.docs.map(doc => ({
-                    id: doc.id,
-                    ...doc.data()
-                }));
-                
-                appState.expenses = firebaseExpenses;
-                saveToLocalStorage();
-                
-                if(document.getElementById('expenses').classList.contains('active')) loadExpenses();
+            const listen = (query, key, onData) => query.onSnapshot(snapshot => {
+                appState[key] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                onData();
+            }, err => {
+                console.error(key, err);
+                alert(`Could not load ${key}: ${err.message}`);
+            });
+            const active = id => document.getElementById(id).classList.contains('active');
+            const refresh = () => {
                 refreshDashboard();
-                if(document.getElementById('transactions').classList.contains('active')) loadTransactions();
-                
                 populateYearFilters();
-            }, err => console.error("Expenses Error:", err));
-
-            // Audit Log
-            db.collection('auditLog').orderBy('timestamp', 'desc').limit(50).onSnapshot(snapshot => {
-                const firebaseLogs = snapshot.docs.map(doc => ({
-                    id: doc.id,
-                    ...doc.data()
-                }));
-                
-                appState.auditLog = firebaseLogs;
-                saveToLocalStorage();
-                
-                if(document.getElementById('audit').classList.contains('active')) loadAuditLog();
-            }, err => console.error("Audit Log Error:", err));
+                if (active('contributions')) loadContributions();
+                if (active('expenses')) loadExpenses();
+                if (active('transactions')) loadTransactions();
+                if (active('individuals')) loadIndividualReports();
+            };
+            listen(db.collection('contributions'), 'contributions', refresh);
+            listen(db.collection('expenses'), 'expenses', refresh);
+            listen(db.collection('auditLog').orderBy('timestamp', 'desc').limit(50), 'auditLog',
+                () => { if (active('audit')) loadAuditLog(); });
         }
-
-        // REMOVED: saveToLocalStorage, loadFromLocalStorage, loadSampleData
 
         // Setup all event listeners
         function setupEventListeners() {
             // Login functionality
-            document.querySelectorAll('.role-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
-                    this.classList.add('active');
-                });
-            });
-            
             document.getElementById('loginForm').addEventListener('submit', handleLogin);
             document.getElementById('logoutBtn').addEventListener('click', handleLogout);
             
@@ -1658,44 +1529,74 @@
             document.getElementById('filterTransactionDateTo').addEventListener('change', filterTransactions);
             document.getElementById('filterTransactionYear').addEventListener('change', filterTransactions);
             
-            document.getElementById('filterIndividual').addEventListener('change', filterIndividuals);
+            const monthSelect = document.getElementById('filterIndividualMonth');
+            MONTHS.forEach((label, i) => monthSelect.add(new Option(label, i + 1)));
+            document.getElementById('filterIndividual').addEventListener('change', e => {
+                appState.detailName = e.target.value;
+                loadIndividualReports();
+            });
+            monthSelect.addEventListener('change', filterIndividuals);
+            document.getElementById('clearIndividualFilters').addEventListener('click', () => {
+                ['filterIndividual', 'filterIndividualYear', 'filterIndividualMonth']
+                    .forEach(id => document.getElementById(id).value = '');
+                appState.detailName = '';
+                loadIndividualReports();
+            });
+            document.querySelector('#individualsTable tbody').addEventListener('click', e => {
+                const link = e.target.closest('a[data-name]');
+                if (!link) return;
+                e.preventDefault();
+                appState.detailName = link.dataset.name;
+                renderIndividualDetail();
+                document.getElementById('individualDetailReport').scrollIntoView({ behavior: 'smooth' });
+            });
             document.getElementById('filterIndividualYear').addEventListener('change', filterIndividuals);
         }
 
-        // Handle user login
+        const canEdit = () => ['Treasurer', 'Admin'].includes(appState.currentRole);
+        const showLoginError = text => document.getElementById('loginError').textContent = text;
+
         function handleLogin(e) {
             e.preventDefault();
-            
-            const pin = document.getElementById('password').value;
-            const activeRoleBtn = document.querySelector('.role-btn.active');
-            const role = activeRoleBtn ? activeRoleBtn.getAttribute('data-role') : 'treasurer';
-            
-            // Check if PIN is correct for the selected role
-            if (rolePINs[role] === pin) {
-                appState.currentRole = role.charAt(0).toUpperCase() + role.slice(1);
-                document.getElementById('currentRole').textContent = appState.currentRole;
-                
-                // Show main app, hide login
-                document.getElementById('loginScreen').style.display = 'none';
-                document.getElementById('appContainer').style.display = 'block';
-                
-                // Initialize dashboard
-                refreshDashboard();
-                showPage('dashboard');
-                
-                // Add to audit log
-                addAuditLog('LOGIN', 'User', `${appState.currentRole} logged in`);
-            } else {
-                alert('Incorrect PIN for the selected role. Please try again.');
-            }
+            showLoginError('');
+            appState.freshLogin = true;
+            auth.setPersistence(firebase.auth.Auth.Persistence.SESSION)
+                .then(() => auth.signInWithEmailAndPassword(
+                    document.getElementById('email').value.trim(),
+                    document.getElementById('password').value))
+                .catch(err => showLoginError(err.code === 'auth/network-request-failed'
+                    ? 'No connection. Please try again.' : 'Sign-in failed. Check your email and password.'));
         }
 
-        // Handle user logout
+        // The role comes from users/{uid}, which only the project owner can edit
+        function watchSignIn() {
+            auth.onAuthStateChanged(async user => {
+                if (!user) {
+                    if (appState.currentRole) location.reload(); // clears all records from the page
+                    return;
+                }
+                try {
+                    const role = (await db.collection('users').doc(user.uid).get()).data()?.role;
+                    if (!['treasurer', 'auditor', 'admin'].includes(role)) throw new Error('No role');
+                    appState.currentRole = role.charAt(0).toUpperCase() + role.slice(1);
+                } catch (err) {
+                    console.error(err);
+                    showLoginError('This account has not been given access. Contact the administrator.');
+                    return auth.signOut();
+                }
+                document.getElementById('currentRole').textContent = appState.currentRole;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'block';
+                ['addContributionBtn', 'addExpenseBtn'].forEach(id => document.getElementById(id).hidden = !canEdit());
+                document.getElementById('clearAuditLog').hidden = appState.currentRole !== 'Admin';
+                setupFirebaseListeners();
+                showPage('dashboard');
+                if (appState.freshLogin) addAuditLog('LOGIN', 'User', `${appState.currentRole} logged in`);
+            });
+        }
+
         function handleLogout() {
-            appState.currentRole = null;
-            document.getElementById('loginScreen').style.display = 'flex';
-            document.getElementById('appContainer').style.display = 'none';
-            document.getElementById('password').value = '';
+            auth.signOut();
         }
 
         // Show a specific page
@@ -1765,7 +1666,7 @@
 
         // Format currency (Naira)
         function formatCurrency(amount) {
-            return '₦' + amount.toLocaleString('en-NG');
+            return '₦' + amount.toLocaleString('en-NG', { maximumFractionDigits: 2 });
         }
 
         // Initialize charts
@@ -1920,8 +1821,8 @@
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${formatDate(transaction.date)}</td>
-                    <td>${transaction.name}</td>
-                    <td>${transaction.purpose}</td>
+                    <td>${escapeHtml(transaction.name)}</td>
+                    <td>${escapeHtml(transaction.purpose)}</td>
                     <td>${formatCurrency(transaction.amount)}</td>
                     <td><span class="${transaction.type === 'Income' ? 'income-badge' : 'expense-badge'}">${transaction.type}</span></td>
                 `;
@@ -1947,12 +1848,12 @@
             filtered.forEach(contribution => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${contribution.name}</td>
+                    <td>${escapeHtml(contribution.name)}</td>
                     <td>${formatDate(contribution.date)}</td>
-                    <td>${contribution.purpose}</td>
+                    <td>${escapeHtml(contribution.purpose)}</td>
                     <td>${formatCurrency(contribution.amount)}</td>
-                    <td>${contribution.method}</td>
-                    <td>${contribution.notes || ''}</td>
+                    <td>${escapeHtml(contribution.method)}</td>
+                    <td>${escapeHtml(contribution.notes || '')}</td>
                     <td class="action-buttons">
                         <button class="action-btn edit-btn" onclick="editContribution('${contribution.id}')" ${appState.currentRole === 'Auditor' ? 'disabled' : ''}>
                             <i class="fas fa-edit"></i>
@@ -2044,7 +1945,11 @@
                 notes: document.getElementById('notes').value.trim()
             };
             closeContributionModal();
-            
+
+            const normalise = n => n.replace(/\s+/g, ' ').trim().toLowerCase();
+            const known = appState.contributions.find(c => normalise(c.name) === normalise(contributionData.name));
+            contributionData.name = !contributionId && known ? known.name : contributionData.name.replace(/\s+/g, ' ');
+
             if (contributionId) {
                 // Update existing contribution
                 db.collection('contributions').doc(contributionId).update(contributionData)
@@ -2116,10 +2021,10 @@
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${formatDate(expense.date)}</td>
-                    <td>${expense.category}</td>
-                    <td>${expense.description}</td>
+                    <td>${escapeHtml(expense.category)}</td>
+                    <td>${escapeHtml(expense.description)}</td>
                     <td>${formatCurrency(expense.amount)}</td>
-                    <td>${expense.approvedBy}</td>
+                    <td>${escapeHtml(expense.approvedBy)}</td>
                     <td class="action-buttons">
                         <button class="action-btn edit-btn" onclick="editExpense('${expense.id}')" ${appState.currentRole === 'Auditor' ? 'disabled' : ''}>
                             <i class="fas fa-edit"></i>
@@ -2273,8 +2178,8 @@
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${formatDate(transaction.date)}</td>
-                    <td>${transaction.name}</td>
-                    <td>${transaction.purpose}</td>
+                    <td>${escapeHtml(transaction.name)}</td>
+                    <td>${escapeHtml(transaction.purpose)}</td>
                     <td>${formatCurrency(transaction.amount)}</td>
                     <td><span class="${transaction.type === 'Income' ? 'income-badge' : 'expense-badge'}">${transaction.type}</span></td>
                 `;
@@ -2339,116 +2244,116 @@
             downloadCSV(csvContent, 'cac-transactions.csv');
         }
 
-        // Load individual reports
+        // ---- Individual reports ----
+        // Read year/month from the YYYY-MM-DD string so time zones cannot shift a gift into another month
+        const yearOf = c => c.date.slice(0, 4);
+        const monthOf = c => Number(c.date.slice(5, 7));
+        const sumAmounts = list => list.reduce((sum, c) => sum + c.amount, 0);
+        const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,
+            ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+        function groupBy(list, keyOf) {
+            const groups = new Map();
+            list.forEach(item => {
+                const key = keyOf(item);
+                if (!groups.has(key)) groups.set(key, []);
+                groups.get(key).push(item);
+            });
+            return [...groups].sort((a, b) => a[0].localeCompare(b[0]));
+        }
+
+        function buildTable(headers, rows, footer, cssClass = '') {
+            const cells = (row, tag) => `<tr>${row.map(v => `<${tag}>${v}</${tag}>`).join('')}</tr>`;
+            return `<div class="table-responsive"><table class="${cssClass}">
+                <thead>${cells(headers, 'th')}</thead>
+                <tbody>${rows.map(r => cells(r, 'td')).join('')}</tbody>
+                ${footer ? `<tfoot>${cells(footer, 'td')}</tfoot>` : ''}
+            </table></div>`;
+        }
+
+        // Contributions matching the selected year and month (and member, if given)
+        function filterIndividualsData(name = document.getElementById('filterIndividual').value) {
+            const year = document.getElementById('filterIndividualYear').value;
+            const month = document.getElementById('filterIndividualMonth').value;
+            return appState.contributions.filter(c =>
+                (!name || c.name === name) &&
+                (!year || yearOf(c) === year) &&
+                (!month || monthOf(c) === Number(month)));
+        }
+
+        function summaryCells(list) {
+            const last = list.reduce((latest, c) => c.date > latest ? c.date : latest, '');
+            return [formatCurrency(sumAmounts(list)), list.length, formatDate(last),
+                formatCurrency(Math.max(...list.map(c => c.amount))),
+                formatCurrency(sumAmounts(list) / list.length)];
+        }
+
         function loadIndividualReports() {
-            const tbody = document.querySelector('#individualsTable tbody');
-            tbody.innerHTML = '';
-            
-            // Get filtered data
-            const filtered = filterIndividualsData();
-            
-            // Group by contributor
-            const contributorGroups = {};
-            filtered.forEach(contribution => {
-                if (!contributorGroups[contribution.name]) {
-                    contributorGroups[contribution.name] = [];
-                }
-                contributorGroups[contribution.name].push(contribution);
-            });
-            
-            // Calculate summary for each contributor
-            Object.keys(contributorGroups).forEach(name => {
-                const contributions = contributorGroups[name];
-                const total = contributions.reduce((sum, c) => sum + c.amount, 0);
-                const count = contributions.length;
-                const lastDate = contributions.reduce((latest, c) => {
-                    return new Date(c.date) > new Date(latest) ? c.date : latest;
-                }, contributions[0].date);
-                const largest = Math.max(...contributions.map(c => c.amount));
-                const average = total / count;
-                
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td><a href="#" onclick="showIndividualDetail('${name}')">${name}</a></td>
-                    <td>${formatCurrency(total)}</td>
-                    <td>${count}</td>
-                    <td>${formatDate(lastDate)}</td>
-                    <td>${formatCurrency(largest)}</td>
-                    <td>${formatCurrency(average)}</td>
-                `;
-                tbody.appendChild(row);
-            });
+            updateContributorFilter();
+            const data = filterIndividualsData();
+            const table = document.getElementById('individualsTable');
+
+            table.tBodies[0].innerHTML = data.length
+                ? groupBy(data, c => c.name).map(([name, list]) => `<tr>
+                    <td><a href="#" data-name="${escapeHtml(name)}">${escapeHtml(name)}</a></td>
+                    ${summaryCells(list).map(v => `<td>${v}</td>`).join('')}</tr>`).join('')
+                : '<tr><td colspan="6">No contributions for this selection.</td></tr>';
+
+            if (table.tFoot) table.deleteTFoot();
+            if (data.length) {
+                table.createTFoot().innerHTML =
+                    `<tr><td>Total</td>${summaryCells(data).map(v => `<td>${v}</td>`).join('')}</tr>`;
+            }
+
+            renderMonthlyBreakdown(data);
+            renderIndividualDetail();
         }
 
-        // Filter individuals data
-        function filterIndividualsData() {
-            const nameFilter = document.getElementById('filterIndividual').value;
-            const yearFilter = document.getElementById('filterIndividualYear').value;
-            
-            return appState.contributions.filter(contribution => {
-                const matchesName = !nameFilter || contribution.name === nameFilter;
-                const matchesYear = !yearFilter || new Date(contribution.date).getFullYear().toString() === yearFilter;
-                
-                return matchesName && matchesYear;
-            });
+        // One member-by-month table for each year, newest first
+        function renderMonthlyBreakdown(data) {
+            const selected = Number(document.getElementById('filterIndividualMonth').value);
+            const months = selected ? [selected] : MONTHS.map((_, i) => i + 1);
+            const money = list => list.length ? formatCurrency(sumAmounts(list)) : '–';
+            const cellsFor = list => [...months.map(m => money(list.filter(c => monthOf(c) === m))), money(list)];
+
+            document.getElementById('monthlyBreakdown').innerHTML = groupBy(data, yearOf).reverse()
+                .map(([year, yearList]) => `<div class="table-container">
+                    <div class="table-header"><h3>Monthly Contributions – ${escapeHtml(year)}</h3></div>
+                    ${buildTable(
+                        ['Contributor', ...months.map(m => MONTHS[m - 1]), 'Total'],
+                        groupBy(yearList, c => c.name).map(([name, list]) => [escapeHtml(name), ...cellsFor(list)]),
+                        ['All shown', ...cellsFor(yearList)],
+                        'breakdown')}
+                </div>`).join('');
         }
 
-        // Apply filters to individuals table
+        // Monthly subtotals and transaction history for one member
+        function renderIndividualDetail() {
+            const panel = document.getElementById('individualDetailReport');
+            const name = appState.detailName;
+            const list = name ? filterIndividualsData(name) : [];
+            panel.style.display = list.length ? 'block' : 'none';
+            if (!list.length) { panel.innerHTML = ''; return; }
+
+            const history = [...list].sort((a, b) => b.date.localeCompare(a.date));
+            panel.innerHTML = `<div class="report-card">
+                <h3>Contribution Details for ${escapeHtml(name)}</h3>
+                <p><strong>Total:</strong> ${formatCurrency(sumAmounts(list))} from ${list.length} contribution(s)</p>
+                <h4>Monthly Summary</h4>
+                ${buildTable(['Month', 'Contributions', 'Total'],
+                    groupBy(list, c => c.date.slice(0, 7)).reverse().map(([, items]) =>
+                        [`${MONTHS[monthOf(items[0]) - 1]} ${yearOf(items[0])}`, items.length, formatCurrency(sumAmounts(items))]),
+                    ['Total', list.length, formatCurrency(sumAmounts(list))])}
+                <h4>Transaction History</h4>
+                ${buildTable(['Date', 'Purpose', 'Amount', 'Payment Method', 'Notes'],
+                    history.map(c => [formatDate(c.date), escapeHtml(c.purpose), formatCurrency(c.amount),
+                        escapeHtml(c.method), escapeHtml(c.notes)]))}
+            </div>`;
+        }
+
         function filterIndividuals() {
             loadIndividualReports();
         }
-
-        // Show individual detail report
-        window.showIndividualDetail = function(name) {
-            const yearFilter = document.getElementById('filterIndividualYear').value;
-            const contributions = appState.contributions.filter(c => {
-                const matchesName = c.name === name;
-                const matchesYear = !yearFilter || new Date(c.date).getFullYear().toString() === yearFilter;
-                return matchesName && matchesYear;
-            });
-            
-            const total = contributions.reduce((sum, c) => sum + c.amount, 0);
-            
-            let detailHTML = `
-                <div class="report-card">
-                    <h3>Contribution Details for ${name}</h3>
-                    <p><strong>Total Contributions:</strong> ${formatCurrency(total)}</p>
-                    <p><strong>Number of Contributions:</strong> ${contributions.length}</p>
-                    
-                    <table style="width: 100%; margin-top: 1rem;">
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Purpose</th>
-                                <th>Amount</th>
-                                <th>Payment Method</th>
-                                <th>Notes</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-            `;
-            
-            contributions.forEach(contribution => {
-                detailHTML += `
-                    <tr>
-                        <td>${formatDate(contribution.date)}</td>
-                        <td>${contribution.purpose}</td>
-                        <td>${formatCurrency(contribution.amount)}</td>
-                        <td>${contribution.method}</td>
-                        <td>${contribution.notes || ''}</td>
-                    </tr>
-                `;
-            });
-            
-            detailHTML += `
-                        </tbody>
-                    </table>
-                </div>
-            `;
-            
-            document.getElementById('individualDetailReport').innerHTML = detailHTML;
-            document.getElementById('individualDetailReport').style.display = 'block';
-        };
 
         // Print individual report
         function printIndividualReport() {
@@ -2535,7 +2440,7 @@
             Object.entries(contributionsByPurpose).forEach(([purpose, amount]) => {
                 reportHTML += `
                     <tr>
-                        <td>${purpose}</td>
+                        <td>${escapeHtml(purpose)}</td>
                         <td>${formatCurrency(amount)}</td>
                     </tr>
                 `;
@@ -2561,7 +2466,7 @@
             Object.entries(expensesByCategory).forEach(([category, amount]) => {
                 reportHTML += `
                     <tr>
-                        <td>${category}</td>
+                        <td>${escapeHtml(category)}</td>
                         <td>${formatCurrency(amount)}</td>
                     </tr>
                 `;
@@ -2684,7 +2589,7 @@
             topContributors.forEach(([name, amount]) => {
                 reportHTML += `
                     <tr>
-                        <td>${name}</td>
+                        <td>${escapeHtml(name)}</td>
                         <td>${formatCurrency(amount)}</td>
                     </tr>
                 `;
@@ -2710,7 +2615,7 @@
             Object.entries(contributionsByPurpose).forEach(([purpose, amount]) => {
                 reportHTML += `
                     <tr>
-                        <td>${purpose}</td>
+                        <td>${escapeHtml(purpose)}</td>
                         <td>${formatCurrency(amount)}</td>
                     </tr>
                 `;
@@ -2785,10 +2690,10 @@
                 logItem.innerHTML = `
                     <div>
                         <span class="audit-action ${actionClass}">${log.action}</span>
-                        <span class="audit-details">${log.entity}: ${log.details}</span>
+                        <span class="audit-details">${escapeHtml(log.entity)}: ${escapeHtml(log.details)}</span>
                     </div>
                     <div>
-                        <span class="audit-time">${log.timestamp} by ${log.user}</span>
+                        <span class="audit-time">${escapeHtml(log.timestamp)} by ${escapeHtml(log.email || log.user)}</span>
                     </div>
                 `;
                 
@@ -2806,7 +2711,9 @@
                 entity,
                 details,
                 timestamp,
-                user: appState.currentRole || 'System'
+                user: appState.currentRole,
+                uid: auth.currentUser.uid,
+                email: auth.currentUser.email
             };
             
             if (db) {
@@ -2859,6 +2766,7 @@
             
             yearSelectors.forEach(selectorId => {
                 const selector = document.getElementById(selectorId);
+                const current = selector.value;
                 selector.innerHTML = '<option value="">All Years</option>';
                 
                 yearsArray.forEach(year => {
@@ -2867,6 +2775,7 @@
                     option.textContent = year;
                     selector.appendChild(option);
                 });
+                if (yearsArray.some(y => String(y) === current)) selector.value = current;
             });
         }
 
@@ -2906,6 +2815,7 @@
             const contributorNames = [...new Set(appState.contributions.map(c => c.name))].sort();
             const filterIndividual = document.getElementById('filterIndividual');
             
+            const current = filterIndividual.value;
             filterIndividual.innerHTML = '<option value="">All Contributors</option>';
             contributorNames.forEach(name => {
                 const option = document.createElement('option');
@@ -2913,22 +2823,18 @@
                 option.textContent = name;
                 filterIndividual.appendChild(option);
             });
+            if (contributorNames.includes(current)) filterIndividual.value = current;
         }
 
         // Convert data to CSV
         function convertToCSV(data, fields) {
             const headers = fields.join(',');
-            const rows = data.map(item => {
-                return fields.map(field => {
-                    let value = item[field];
-                    // Handle values that might contain commas
-                    if (typeof value === 'string' && value.includes(',')) {
-                        value = `"${value}"`;
-                    }
-                    return value;
-                }).join(',');
-            });
-            
+            const rows = data.map(item => fields.map(field => {
+                let value = item[field] ?? '';
+                if (typeof value === 'string' && /^[=+\-@\t\r]/.test(value)) value = "'" + value;
+                return `"${String(value).replace(/"/g, '""')}"`;
+            }).join(','));
+
             return [headers, ...rows].join('\n');
         }
 
