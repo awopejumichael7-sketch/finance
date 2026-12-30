@@ -965,6 +965,10 @@
                                 <!-- Years will be populated dynamically -->
                             </select>
                         </div>
+                        <div class="filter-group">
+                            <label for="filterMonth">Month</label>
+                            <select id="filterMonth"><option value="">All Months</option></select>
+                        </div>
                         <button class="clear-filters" id="clearContributionFilters">Clear Filters</button>
                     </div>
 
@@ -1028,6 +1032,10 @@
                                 <option value="">All Years</option>
                                 <!-- Years will be populated dynamically -->
                             </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterExpenseMonth">Month</label>
+                            <select id="filterExpenseMonth"><option value="">All Months</option></select>
                         </div>
                         <button class="clear-filters" id="clearExpenseFilters">Clear Filters</button>
                     </div>
@@ -1520,6 +1528,11 @@
             document.getElementById('filterContributorName').addEventListener('input', filterContributions);
             document.getElementById('filterPurpose').addEventListener('change', filterContributions);
             document.getElementById('filterYear').addEventListener('change', filterContributions);
+            [['filterMonth', filterContributions], ['filterExpenseMonth', filterExpenses]].forEach(([id, apply]) => {
+                const select = document.getElementById(id);
+                MONTHS.forEach((label, i) => select.add(new Option(label, i + 1)));
+                select.addEventListener('change', apply);
+            });
             
             document.getElementById('filterExpenseCategory').addEventListener('change', filterExpenses);
             document.getElementById('filterExpenseYear').addEventListener('change', filterExpenses);
@@ -1866,6 +1879,8 @@
                 tbody.appendChild(row);
             });
             
+            showFilteredTotal('contributionsTable', filtered, 3, 7);
+
             // Update contributor filter dropdown
             updateContributorFilter();
         }
@@ -1875,13 +1890,15 @@
             const nameFilter = document.getElementById('filterContributorName').value.toLowerCase();
             const purposeFilter = document.getElementById('filterPurpose').value;
             const yearFilter = document.getElementById('filterYear').value;
+            const monthFilter = document.getElementById('filterMonth').value;
             
             return appState.contributions.filter(contribution => {
                 const matchesName = contribution.name.toLowerCase().includes(nameFilter);
                 const matchesPurpose = !purposeFilter || contribution.purpose === purposeFilter;
-                const matchesYear = !yearFilter || new Date(contribution.date).getFullYear().toString() === yearFilter;
+                const matchesYear = !yearFilter || yearOf(contribution) === yearFilter;
+                const matchesMonth = !monthFilter || monthOf(contribution) === Number(monthFilter);
                 
-                return matchesName && matchesPurpose && matchesYear;
+                return matchesName && matchesPurpose && matchesYear && matchesMonth;
             });
         }
 
@@ -1895,6 +1912,7 @@
             document.getElementById('filterContributorName').value = '';
             document.getElementById('filterPurpose').value = '';
             document.getElementById('filterYear').value = '';
+            document.getElementById('filterMonth').value = '';
             loadContributions();
         }
 
@@ -2036,18 +2054,21 @@
                 `;
                 tbody.appendChild(row);
             });
+            showFilteredTotal('expensesTable', filtered, 3, 6);
         }
 
         // Filter expenses data based on filter values
         function filterExpensesData() {
             const categoryFilter = document.getElementById('filterExpenseCategory').value;
             const yearFilter = document.getElementById('filterExpenseYear').value;
+            const monthFilter = document.getElementById('filterExpenseMonth').value;
             
             return appState.expenses.filter(expense => {
                 const matchesCategory = !categoryFilter || expense.category === categoryFilter;
-                const matchesYear = !yearFilter || new Date(expense.date).getFullYear().toString() === yearFilter;
+                const matchesYear = !yearFilter || yearOf(expense) === yearFilter;
+                const matchesMonth = !monthFilter || monthOf(expense) === Number(monthFilter);
                 
-                return matchesCategory && matchesYear;
+                return matchesCategory && matchesYear && matchesMonth;
             });
         }
 
@@ -2060,6 +2081,7 @@
         function clearExpenseFilters() {
             document.getElementById('filterExpenseCategory').value = '';
             document.getElementById('filterExpenseYear').value = '';
+            document.getElementById('filterExpenseMonth').value = '';
             loadExpenses();
         }
 
@@ -2242,6 +2264,16 @@
             const filtered = filterTransactionsData();
             const csvContent = convertToCSV(filtered, ['date', 'name', 'purpose', 'amount', 'type']);
             downloadCSV(csvContent, 'cac-transactions.csv');
+        }
+
+        function showFilteredTotal(tableId, list, amountColumn, columns) {
+            const table = document.getElementById(tableId);
+            table.deleteTFoot();
+            const row = table.createTFoot().insertRow();
+            row.insertCell().textContent = `Total (${list.length} record${list.length === 1 ? '' : 's'})`;
+            row.cells[0].colSpan = amountColumn;
+            row.insertCell().textContent = formatCurrency(sumAmounts(list));
+            row.insertCell().colSpan = columns - amountColumn - 1;
         }
 
         // ---- Individual reports ----
